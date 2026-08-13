@@ -9,6 +9,7 @@ model small deepseek/deepseek-v4-flash --reasoning-effort high
 model large deepseek/deepseek-v4-pro --provider-options '{"reasoning_effort": "max"}'
 
 option ui transparent false
+option context-path memory/README.md
 
 PHAROS_SKILL_DIR=".crush/skills/pharos-skill-engine"
 if [[ ! -d "$PHAROS_SKILL_DIR" ]]; then
