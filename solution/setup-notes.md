@@ -115,23 +115,11 @@ agent's working environment:
   session.
 
 Why this matters for this assignment in particular: the Pharos WASM
-pitfalls are almost entirely undocumented, so the accumulated notes were the
-only "documentation" that knew the working recipe (forked SDK + rustc
-1.83.0 + explicit gas fees). Every new session starts from the previous
-session's verified findings instead of rediscovering them — which is
-precisely what kept the work inside the 3–4 hour budget. The friction
-table below is distilled straight from those notes.
-
-## Pharos-specific friction summary (hit first-hand)
-
-| Friction | Detail |
-| :--- | :--- |
-| Silent failure mode | Stock-SDK or newer-rustc builds deploy successfully, then every call dies with `-32013 Generic execution failure`, no reason, no docs |
-| Version pinning | rustc must be 1.83.0; newer toolchains produce subtly broken wasm |
-| Forked CLI/SDK | `pharos-cargo-stylus` / `pharos-stylus-sdk-rs` exist only as GitHub forks, a year behind Arbitrum upstream; the CLI installs a binary that collides with Arbitrum's `cargo-stylus` |
-| Docs & skill gap | Official WASM docs are thin (SDK fork, rustc pin, deploy gas are all undocumented); the official skill engine has no Rust/WASM knowledge |
-| Empty revert data | Built-in failures (unknown selector, value to non-payable method) revert with no data; only explicitly returned errors carry a decodable reason |
-| No WASM verification | Explorer verification is EVM-only; WASM is first-class in the VM but the infrastructure hasn't caught up |
-| Gas cap | 20M block cap vs the multi-M gas compile at CREATE |
-
-Each is expanded with severity and a fix in `dx-feedback.md`.
+pitfalls are almost entirely undocumented and the official skill engine
+covers only the Solidity path, so the accumulated notes were the only
+"documentation" that knew the working recipe (forked SDK + rustc 1.83.0 +
+explicit gas fees). Every new session starts from the previous session's
+verified findings instead of rediscovering them — which is precisely what
+kept the work inside the 3–4 hour budget. Those notes are what
+`dx-feedback.md` is distilled from; the friction points hit while running
+the steps above are ranked there with severity and concrete fixes.
