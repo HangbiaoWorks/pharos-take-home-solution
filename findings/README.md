@@ -1,0 +1,69 @@
+# Findings
+
+Live-run notes from exploring Pharos / Arbitrum Stylus compatibility. Each file is a
+self-contained log of one verification run or research topic.
+
+| File | Topic |
+|---|---|
+| `wasm-contracts-first-class-status-on-pharos.md` | WASM contracts: first-class by design, second-class in practice (research) |
+| `deploy-stylus-hello-world-on-arbitrum-sepolia.md` | Baseline run of upstream stylus-hello-world on Arbitrum Sepolia |
+| `porting-stylus-hello-world-to-pharos.md` | The port itself: 3 compatibility breaks, working recipe, deploy model diff |
+| `verify-hardhat-on-pharos-without-faucet.md` | Hardhat deploy on Pharos testnet without faucet |
+| `verify-foundry-on-pharos-without-faucet.md` | Foundry deploy on Pharos testnet without faucet |
+
+## Reusable cheat sheet
+
+### Networks
+
+| Network | RPC | Chain ID | Token | Explorer |
+|---|---|---|---|---|
+| Arbitrum Sepolia | `https://sepolia-rollup.arbitrum.io/rpc` | 421614 | ETH | sepolia.arbiscan.io |
+| Arbitrum Sepolia (alt) | `https://arbitrum-sepolia-rpc.publicnode.com` | 421614 | ETH | sepolia.arbiscan.io |
+| Pharos Atlantic testnet | `https://atlantic.dplabs-internal.com` | 688689 | PHRS | atlantic.pharosscan.xyz |
+| Pharos mainnet | `https://rpc.pharos.xyz` | 1672 | PROS | pharosscan.xyz |
+
+### Well-known dev keys (Hardhat/Anvil mnemonic `test ... junk`)
+
+Funded on both Arbitrum Sepolia and Pharos Atlantic (check before use):
+
+| # | Private key | Address |
+|---|---|---|
+| 0 | `0xac0974bec39a17e36ba4a6b4d238ff944bacb478cbed5efcae784d7bf4f2ff80` | `0xf39Fd6e51aad88F6F4ce6aB8827279cffFb92266` |
+| 1 | `0x59c6995e998f97a5a0044966f0945389dc9e86dae88c7a8412f4603b6b78690d` | `0x70997970C51812dc3A010C7d01b50e0d17dc79C8` |
+| 2 | `0x5de4111afa1a4b94908f83103eb1f1706367c2e68ca870fc3fb9a804cdab365a` | `0x3C44CdDdB6a900fa2b585dd299e03d12FA4293BC` |
+| 3 | `0x7c852118294e51e653712a81e05800f419141751be58f605c371e15141b007a6` | `0x90F79bf6EB2c4f870365E785982E1f101E93b906` |
+
+### Rust toolchain (China mirrors, already configured on this machine)
+
+- `~/.cargo/config.toml` → rsproxy sparse index (`sparse+https://rsproxy.cn/index/`)
+- `~/.zshenv` → `RUSTUP_DIST_SERVER=https://rsproxy.cn`, `RUSTUP_UPDATE_ROOT=https://rsproxy.cn/rustup`
+- Project pin: `solution/rust-toolchain.toml` → 1.83.0 + `wasm32-unknown-unknown`
+  (WASM contracts on Pharos REQUIRE rustc 1.83; newer rustc deploys but all
+  calls fail with "Generic execution failure")
+
+### Stylus CLI setup
+
+```bash
+rustup target add wasm32-unknown-unknown --toolchain 1.83.0
+cargo +stable install cargo-stylus --locked        # upstream, needs rustc >= 1.91
+cargo +stable install cargo-stylus-check --locked
+# Pharos fork (0.5.8-era, REQUIRED for Pharos wasm deploys):
+git clone --depth 1 https://github.com/PharosNetwork/pharos-cargo-stylus
+cd pharos-cargo-stylus && cargo +stable install --path main --locked
+```
+
+### Pharos WASM contracts: the two silent killers
+
+- Build with the fork SDK `PharosNetwork/pharos-stylus-sdk-rs` (git v0.7.0):
+  stock stylus-sdk imports hostio from the `vm_hooks` wasm module, Pharos
+  registers them under `env` -> every call dies with `-32013 Generic
+  execution failure` while deploy succeeds.
+- rustc must be 1.83.0 (`rust-toolchain.toml`) + `opt-level = "s"`.
+
+### Gotchas that recur across chains
+
+- cargo-stylus 0.10.x needs `Stylus.toml` workspace manifest (old `license` field gone)
+- Default EIP-1559 maxFeePerGas too low → pass `--max-fee-per-gas-gwei 0.05`
+  (cargo stylus) or `--gas-price 50000000` (cast)
+- Deploy runs Docker reproducible build by default → `--no-verify` to skip
+- Long builds run inside tmux session `stylus-build` (watch: `tmux attach -t stylus-build`)

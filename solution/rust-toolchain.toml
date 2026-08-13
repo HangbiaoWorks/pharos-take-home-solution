@@ -1,0 +1,7 @@
+[toolchain]
+# Pharos' Dora VM cannot execute WASM produced by newer rustc (1.87 fails
+# with "Generic execution failure" on every call). Pharos' own examples and
+# the pharos-stylus-sdk-rs fork pin 1.83.0.
+channel = "1.83.0"
+targets = ["wasm32-unknown-unknown"]
+components = ["rustfmt", "clippy"]

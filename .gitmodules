@@ -1,3 +1,9 @@
 [submodule "wuzhong-reference-solution"]
 	path = wuzhong-reference-solution
 	url = https://github.com/wuzhong-orderly/PHR
+[submodule "solution/contract/arbitrum-stylus-hello-world"]
+	path = solution/contract/arbitrum-stylus-hello-world
+	url = https://github.com/HangbiaoWorks/stylus-hello-world.git
+[submodule "solution/contract/pharos-stylus-hello-world"]
+	path = solution/contract/pharos-stylus-hello-world
+	url = https://github.com/HangbiaoWorks/pharos-stylus-hello-world.git
