@@ -5,3 +5,7 @@ This repository contains the candidate's own solution plus two reference solutio
 Assignment deliverables are defined in `ASSIGNMENT.md`: `README.md`, `setup-notes.md`, `migration-guide.md`, `dx-feedback.md`, `ai-usage.md`.
 
 When in doubt about Pharos-specific behavior, consult the official docs index first: https://docs.pharos.xyz/llms.txt
+
+## Documentation & memory
+
+适时地 document the process and findings to `./memory`，每个主题一个文件，并维护一个 README 索引；consolidate 可复用信息供未来的会话参考。

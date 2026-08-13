@@ -1,17 +1,8 @@
-# Findings
+# Cheat Sheet
 
-Live-run notes from exploring Pharos / Arbitrum Stylus compatibility. Each file is a
-self-contained log of one verification run or research topic.
+Reusable commands, endpoints, keys, and gotchas. Topic files live next to
+this one; see README.md for the index.
 
-| File | Topic |
-|---|---|
-| `wasm-contracts-first-class-status-on-pharos.md` | WASM contracts: first-class by design, second-class in practice (research) |
-| `deploy-stylus-hello-world-on-arbitrum-sepolia.md` | Baseline run of upstream stylus-hello-world on Arbitrum Sepolia |
-| `porting-stylus-hello-world-to-pharos.md` | The port itself: 3 compatibility breaks, working recipe, deploy model diff |
-| `verify-hardhat-on-pharos-without-faucet.md` | Hardhat deploy on Pharos testnet without faucet |
-| `verify-foundry-on-pharos-without-faucet.md` | Foundry deploy on Pharos testnet without faucet |
-
-## Reusable cheat sheet
 
 ### Networks
 
@@ -67,3 +58,16 @@ cd pharos-cargo-stylus && cargo +stable install --path main --locked
   (cargo stylus) or `--gas-price 50000000` (cast)
 - Deploy runs Docker reproducible build by default → `--no-verify` to skip
 - Long builds run inside tmux session `stylus-build` (watch: `tmux attach -t stylus-build`)
+
+### Revert handling on Pharos WASM contracts
+
+- The fork SDK 0.7 reverts with EMPTY data on all built-in failures (unknown
+  selector, value to a non-payable method, bad calldata). For a parseable
+  reason, the contract must return `Err(<Error(string) payload>)` itself
+  (selector `0x08c379a0` + ABI-encoded string).
+- ethers 2.0: revert data via `ContractError::as_revert()` (v6 uses
+  `error.data`). A reverting call fails at gas estimation, so to land the
+  failing tx on-chain pass an explicit `.gas(...)`.
+- Consumer unit tests: the fork gates `stylus_sdk::testing` behind its own
+  `cfg(test)`; add `stylus-test = { git = ..., version = "0.7.0" }` as a
+  direct dev-dependency and `use stylus_test::*`.
