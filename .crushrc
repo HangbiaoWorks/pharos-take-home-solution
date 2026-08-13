@@ -9,3 +9,12 @@ model small deepseek/deepseek-v4-flash --reasoning-effort high
 model large deepseek/deepseek-v4-pro --provider-options '{"reasoning_effort": "max"}'
 
 option ui transparent false
+
+PHAROS_SKILL_DIR=".crush/skills/pharos-skill-engine"
+if [[ ! -d "$PHAROS_SKILL_DIR" ]]; then
+  git clone --quiet --depth 1 --branch v0.1.0 \
+    "https://github.com/PharosNetwork/pharos-skill-engine.git" \
+    "$PHAROS_SKILL_DIR" || true
+elif [[ "${PHAROS_SKILL_UPDATE:-}" == "1" ]]; then
+  git -C "$PHAROS_SKILL_DIR" pull --quiet --ff-only || true
+fi
