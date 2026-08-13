@@ -1,0 +1,5 @@
+# AGENTS.md
+
+This repository contains the candidate's own solution plus two reference solutions for a Pharos testnet take-home assignment. The primary target for all edits is `solution/` (the candidate's own submission). `wuzhong-reference-solution/` (a Foundry Counter dApp, git submodule) and `manus-reference-solution/` (a Hardhat-based alternative) are read-only reference material; do not modify them.
+
+Assignment deliverables are defined in `ASSIGNMENT.md`: `README.md`, `setup-notes.md`, `migration-guide.md`, `dx-feedback.md`, `ai-usage.md`.

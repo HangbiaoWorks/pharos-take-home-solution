@@ -1,0 +1,11 @@
+AGW=${AGW:-https://api.deepseek.com}
+
+provider add deepseek \
+  --type openai-compat \
+  --base-url "${AGW}/v1" \
+  --api-key "-"
+
+model small deepseek/deepseek-v4-flash --reasoning-effort high
+model large deepseek/deepseek-v4-pro --provider-options '{"reasoning_effort": "max"}'
+
+option ui transparent false
