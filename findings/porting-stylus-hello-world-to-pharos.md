@@ -94,3 +94,29 @@ cast send  <addr> "increment()" --private-key $PK --rpc-url https://atlantic.dpl
   -32013 and no diagnosis), stale/inconsistent official examples (template
   repo vs examples repo disagree on the SDK source), CLI fork one year
   behind upstream (no Stylus.toml, Docker-free, README still says Arbitrum).
+
+## Bonus run (expected-failure call with revert parsing)
+
+- Contract v5: `0xec1bb74f5799811c0c1bff94ef76fb40abccbe4a`
+  (deploy tx `0xb492043d2b9e97bb4ffc737ed59c5448792354c40980c13e54b1694ffe41a76a`)
+- `src/lib.rs` gained `checkedAdd(uint256)` which reverts with the standard
+  `Error("overflow")` payload (`0x08c379a0` + ABI-encoded string), so EVM
+  tooling can decode the reason from revert data.
+- Finding: in the fork SDK 0.7 every BUILT-IN failure path reverts with
+  EMPTY data (unknown selector, value sent to a non-payable method, bad
+  calldata - the "reason" only goes to the node console). A parseable
+  revert reason therefore requires an explicit method that returns
+  `Err(<Error(string) payload>)`.
+- Finding: the fork gates `stylus_sdk::testing` behind its own `cfg(test)`,
+  so consumer unit tests must depend on `stylus-test` directly.
+- `examples/counter.rs` end-to-end on Pharos (all verified):
+  - read `number()` -> 0/1/2 across runs
+  - write `increment()` tx success
+  - simulate `checkedAdd(UINT256_MAX)` -> decodes and prints
+    `On-chain revert reason decoded: "overflow"`
+  - broadcast the failing write with explicit gas (ethers otherwise dies at
+    the reverting gas estimation, so no tx would be sent) ->
+    `status=Some(0)` on-chain
+  - read again -> state unchanged
+- Note: ethers 2.0 (workshop version) exposes revert data via
+  `ContractError::as_revert()`, not v6's `error.data`.
