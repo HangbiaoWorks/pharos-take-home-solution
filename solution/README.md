@@ -84,9 +84,11 @@ export PK=0xac0974bec39a17e36ba4a6b4d238ff944bacb478cbed5efcae784d7bf4f2ff80  # 
 cd solution/contract/pharos-stylus-hello-world
 cargo build --release --target wasm32-unknown-unknown
 
-# 3. Deploy (single CREATE; ~5M gas spent compiling the wasm at deploy time)
+# 3. Deploy (single CREATE; ~5M gas spent compiling the wasm at deploy time).
+#    Do NOT pass --max-fee-per-gas-gwei here: the fork's flag rejects the
+#    upstream float syntax and small integers fail with errcode 108.
 cargo stylus deploy --endpoint https://atlantic.dplabs-internal.com \
-  --private-key $PK --max-fee-per-gas-gwei 0.05
+  --private-key $PK
 
 # 4. Read + write + expected-failure run
 echo "$PK" > /tmp/dev.key
@@ -115,11 +117,48 @@ Expected-failure tx confirmed on-chain: 0xd1e596eab4837065aa4d0d4d02907e08463fdb
 Counter number value after failed write = Ok(3)
 ```
 
+## Final verification (fresh run, 2026-08-13)
+
+The docs above were re-verified end-to-end from the pinned toolchain, in the
+same order a reviewer following the quick start would:
+
+1. **Build**: `cargo build --release --target wasm32-unknown-unknown`
+   succeeds (2 warnings).
+2. **Unit tests**: `cargo test --lib` — 1 test (`test_counter`, covers the
+   happy paths and the checkedAdd revert) passes.
+3. **Fresh deploy** with the documented command (no fee flag):
+
+   | Item | Value |
+   | :--- | :--- |
+   | Contract (fresh deploy) | `0xae9ed85de2670e3112590a2bb17b7283ddf44d9c` |
+   | Deploy tx | `0x90b6e2a82312125ec0bea5b4d4c1a84ba3972ca1de2c9a7cc3ed24a8b623e6d7` |
+   | Deployed wasm size | 8.1 KB (the CLI strips custom sections; the raw release artifact is ~25 KB) |
+
+4. **Script run** against the fresh contract, matching the documented
+   behavior:
+
+   ```text
+   Counter number value = Ok(0)
+   Receipt = TransactionReceipt { transaction_hash: 0xd5e9eb6c561ef337a66b1b120030ab185fadcc79d76b4b5f63d5ddfd34599e75, ..., status: Some(1) }
+   Successfully incremented counter via a tx
+   New counter number value = Ok(1)
+   On-chain revert reason decoded: "overflow"
+   Expected-failure tx confirmed on-chain: 0x84d9a7f4db541a770380c9a365a3e06fd0ce04864a689dc17c83a3833172f7e3 status=Some(0)
+   Counter number value after failed write = Ok(1)
+   ```
+
+One discrepancy found and fixed during this run: the fork's
+`--max-fee-per-gas-gwei` flag rejects the upstream float syntax
+(`0.05` → parse error) and low integer values (`1`, `2` → `errcode 108`,
+`TX_PRIORITY_FEE_ABOVE_MAX_FEE`). Deploying without the flag (or with a
+comfortably high integer such as `100`) works; the quick start now reflects
+that.
+
 ## On-chain footprint (Pharos Atlantic testnet, chainId 688689)
 
 | Item | Value |
 | :--- | :--- |
-| Contract (v5, with `checkedAdd`) | `0xec1bb74f5799811c0c1bff94ef76fb40abccbe4a` |
+| Contract (with `checkedAdd`) | `0xec1bb74f5799811c0c1bff94ef76fb40abccbe4a` |
 | Deploy tx | `0xb492043d2b9e97bb4ffc737ed59c5448792354c40980c13e54b1694ffe41a76a` |
 | Read `number()` (before write) | `2` |
 | Write `increment()` tx | `0x5d68c13d77c3734ce56f098da339d1071a143213912b6247365295a4060cc7ae` |
@@ -131,7 +170,7 @@ An earlier deployment of the same contract without the bonus method
 (`0xfcfe742e19790dd67a627875ef8b45f17db1dac6a`, deploy tx
 `0x1482330c1108e0ce8c34cd5d8b2d005a3db94e221011fb8cccc7c5a25d52bee0`) was
 used for the first verified read/write series (`setNumber(42)`, `increment`,
-`addNumber(100)`); v5 is the canonical one referenced above.
+`addNumber(100)`); the address above is the canonical one.
 
 ## Time spent, stop point, next steps
 

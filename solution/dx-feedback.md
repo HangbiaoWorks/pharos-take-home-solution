@@ -35,11 +35,17 @@ recent rustc output works.
 **What happened**: `pharos-cargo-stylus` and `pharos-stylus-sdk-rs` are
 GitHub-only forks roughly a year behind Arbitrum upstream. The CLI fork has
 no `Stylus.toml` support, no Docker reproducible builds, and a README that
-still says "deploying Arbitrum Stylus contracts". Installing via `cargo
-install --git` is the only option — and it installs a binary that collides
-with Arbitrum's `cargo-stylus` on the same machine, so developers who build
-on both chains (exactly the audience a migration guide targets) end up
-juggling two incompatible CLIs under one name.
+still says "deploying Arbitrum Stylus contracts". Its
+`--max-fee-per-gas-gwei` flag rejects upstream's float syntax (`0.05` fails
+to parse) and small integers fail with `TX_PRIORITY_FEE_ABOVE_MAX_FEE`
+(errcode 108) — the defaults are the only reliable path. The identical
+binary name makes this worse: AI assistants (and humans) naturally pass it
+the flags they know from upstream `cargo-stylus`, and the resulting errors
+give no hint that the flag belongs to a different CLI generation. Installing
+via `cargo install --git` is the only option — and it installs a binary that
+collides with Arbitrum's `cargo-stylus` on the same machine, so developers
+who build on both chains (exactly the audience a migration guide targets)
+end up juggling two incompatible CLIs under one name.
 
 **Fix**: Publish the forked SDK and CLI to crates.io — git-only
 dependencies have no docs.rs page, so every consumer has to clone the

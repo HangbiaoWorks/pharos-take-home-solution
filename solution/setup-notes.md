@@ -73,6 +73,20 @@ cargo install --git https://github.com/PharosNetwork/pharos-cargo-stylus
 (The fork is 0.5.8-era: no `Stylus.toml`, no Docker reproducible builds,
 README still says "deploying Arbitrum Stylus contracts".)
 
+**China network note**: crates.io, rustup, and GitHub are slow or flaky
+from mainland China. This machine uses the rsproxy mirrors — sparse index
+in `~/.cargo/config.toml`
+(`registry = "sparse+https://rsproxy.cn/index/"` plus the `[source.crates-io]`
+replace-with block) and `RUSTUP_DIST_SERVER` / `RUSTUP_UPDATE_ROOT` set to
+`https://rsproxy.cn` in `~/.zshenv`. Use `rustup --profile minimal` to skip
+the docs component, and expect the `cargo install --git` of the fork CLI to
+need a GitHub proxy or retries.
+
+**Unit tests**: the fork gates `stylus_sdk::testing` behind its own
+`cfg(test)`, so the contract's `#[cfg(test)]` module depends on
+`stylus-test` (same git source, v0.7.0) as a direct dev-dependency and
+`use stylus_test::*` instead of the upstream path.
+
 ## Deploying
 
 One command, but two gotchas:
@@ -81,13 +95,21 @@ One command, but two gotchas:
 cd contract/pharos-stylus-hello-world
 cargo build --release --target wasm32-unknown-unknown
 cargo stylus deploy --endpoint https://atlantic.dplabs-internal.com \
-  --private-key $PK --max-fee-per-gas-gwei 0.05
+  --private-key $PK
 ```
 
-- The default EIP-1559 max fee is too low for Pharos; without
-  `--max-fee-per-gas-gwei 0.05` the deploy sits pending and times out.
+- Do not pass `--max-fee-per-gas-gwei` to the fork: it only accepts an
+  integer (the upstream float syntax `0.05` fails to parse), and small
+  integers (`1`, `2`) are rejected by the node with `errcode 108`
+  (`TX_PRIORITY_FEE_ABOVE_MAX_FEE`) because the fork's priority-fee
+  estimate exceeds them. The defaults work, as does a comfortably high
+  integer (verified: `100`). This exact trap caught this repo's own first
+  draft, which copied the float syntax from the Arbitrum control run — the
+  two CLIs sharing one name makes the mistake easy for agents and humans
+  alike, and the errors give no hint of the real cause.
 - Unlike Arbitrum Stylus, Pharos deploys in a **single CREATE** that compiles
-  the WASM to native code on-chain: ~5M gas for this 25 KB wasm. The
+  the WASM to native code on-chain: ~5M gas for the 8.1 KB deployed wasm
+  (the CLI strips custom sections; the raw release artifact is ~25 KB). The
   block gas cap is 20M, so a large wasm can OOG at deploy.
 
 ## Explorer verification

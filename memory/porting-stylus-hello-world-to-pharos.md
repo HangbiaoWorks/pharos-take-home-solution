@@ -95,6 +95,33 @@ cast send  <addr> "increment()" --private-key $PK --rpc-url https://atlantic.dpl
   repo vs examples repo disagree on the SDK source), CLI fork one year
   behind upstream (no Stylus.toml, Docker-free, README still says Arbitrum).
 
+## Final verification run (2026-08-13, this session)
+
+- Build `cargo build --release --target wasm32-unknown-unknown` OK (2 warnings);
+  `cargo test --lib` 1 test passes (test_counter).
+- Deploy flag matrix (fork 0.5.8, on-chain confirmed):
+  - no flag -> works. Contract `0xae9ed85de2670e3112590a2bb17b7283ddf44d9c`,
+    tx `0x90b6e2a82312125ec0bea5b4d4c1a84ba3972ca1de2c9a7cc3ed24a8b623e6d7`
+  - `--max-fee-per-gas-gwei 0.05` -> parse error ("invalid digit found in
+    string") — the fork takes an INTEGER, upstream takes a float
+  - `--max-fee-per-gas-gwei 1` / `2` -> `errcode 108
+    TX_PRIORITY_FEE_ABOVE_MAX_FEE` (fork's tip estimate exceeds the max)
+  - `--max-fee-per-gas-gwei 100` -> works. Contract
+    `0xd1760aa0fcd9e64ba4ea43399ad789cfd63c7809`, tx
+    `0x7de82f769fdbd99e7b012163a86f66e98a4f5167a8c6976de025ed83e7b2e532`
+- The `0.05` in the earlier docs was copied from the Arbitrum control run's
+  upstream CLI; the same-name CLI makes agents/humans leak upstream flags
+  into the fork (hard-to-trace errors). Docs now say: no flag.
+- Deployed size: CLI prints "contract size: 8.1 KB" — the CLI strips custom
+  sections; the raw release artifact is ~25 KB (24.9 KB), gzip 9.6 KB. The
+  earlier "8 KB" notes were right about the deployed size.
+- Example script against the fresh no-flag deploy, all verified: read 0 ->
+  increment tx `0xd5e9eb6c561ef337a66b1b120030ab185fadcc79d76b4b5f63d5ddfd34599e75`
+  (block 28102217, status 1) -> read 1 -> `"overflow"` decoded -> failing tx
+  `0x84d9a7f4db541a770380c9a365a3e06fd0ce04864a689dc17c83a3833172f7e3`
+  (block 28102230, status 0) -> read 1 unchanged.
+- Reviewer-facing docs must NOT mention v5/v6/deploy-version history.
+
 ## Bonus run (expected-failure call with revert parsing)
 
 - Contract v5: `0xec1bb74f5799811c0c1bff94ef76fb40abccbe4a`

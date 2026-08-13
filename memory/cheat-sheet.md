@@ -58,8 +58,13 @@ the other. Reinstall/rename when switching chains (a documented DX pain).
 ### Gotchas that recur across chains
 
 - cargo-stylus 0.10.x needs `Stylus.toml` workspace manifest (old `license` field gone)
-- Default EIP-1559 maxFeePerGas too low → pass `--max-fee-per-gas-gwei 0.05`
-  (cargo stylus) or `--gas-price 50000000` (cast)
+- Upstream (Arbitrum) cargo-stylus: default EIP-1559 maxFeePerGas too low →
+  pass `--max-fee-per-gas-gwei 0.05` or `--gas-price 50000000` (cast)
+- Pharos fork cargo-stylus (0.5.8): DO NOT pass `--max-fee-per-gas-gwei` —
+  floats fail to parse, small ints (1, 2) get `errcode 108`
+  (TX_PRIORITY_FEE_ABOVE_MAX_FEE); defaults work, `100` gwei also works
+- Pharos deploy prints "contract size: 8.1 KB" = wasm with custom sections
+  stripped (raw release artifact is ~25 KB)
 - Deploy runs Docker reproducible build by default → `--no-verify` to skip
 - Long builds run inside tmux session `stylus-build` (watch: `tmux attach -t stylus-build`)
 

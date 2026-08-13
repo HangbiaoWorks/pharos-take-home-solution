@@ -42,8 +42,9 @@ lost most of my time to one of these.
 4. **Deploy model changed.** Arbitrum Stylus uses deploy + activate (two
    transactions, plus ink billing for the data). Pharos uses a **single
    CREATE** that compiles the WASM to native code on-chain — this contract
-   (25 KB wasm) cost ~5M gas at deploy. The block gas cap is 20M and the
-   code-size ceiling is 24 KB (compressed), so a fat wasm can OOG at deploy.
+   (8.1 KB deployed wasm) cost ~5M gas at deploy. The block gas cap is 20M
+   and the code-size ceiling is 24 KB (compressed), so a fat wasm can OOG
+   at deploy.
 5. **Revert reasons are silent by default.** On the fork SDK, built-in
    failure paths (unknown selector, value sent to a non-payable method,
    malformed calldata) revert with **empty data** — the reason only reaches
@@ -59,12 +60,18 @@ lost most of my time to one of these.
 - **Deploy success proves nothing.** After every deploy, immediately run a
   read call. The two silent killers above (stock SDK, new rustc) both pass
   deploy and fail on first call.
-- **Pass explicit gas prices.** Default EIP-1559 max fees are too low for
-  Pharos; without `--max-fee-per-gas-gwei 0.05` deploys hang pending.
+- **Do not reuse Arbitrum's fee flags.** The fork's
+  `--max-fee-per-gas-gwei` accepts an integer only (upstream's float syntax
+  `0.05` fails to parse), and small integers are rejected with
+  `TX_PRIORITY_FEE_ABOVE_MAX_FEE`. Deploy with the defaults, or a high
+  integer like `100`.
 - **Watch the CLI name collision.** The fork's `cargo install --git` puts a
   `cargo-stylus` binary on your PATH that shadows Arbitrum's crates.io
   `cargo-stylus`. If you build on both chains, expect to reinstall or
-  rename between projects.
+  rename between projects. The shared name is also a trap for agents and
+  humans alike: the upstream flags you know (float fee syntax, Docker
+  verify flags) get passed to the fork and fail with errors that do not
+  point at the flag.
 - **Testnet faucets are captcha-walled**, but the standard Hardhat/Anvil dev
   accounts are pre-funded on Atlantic — use key `0xac0974...f2ff80` and skip
   the faucet entirely.

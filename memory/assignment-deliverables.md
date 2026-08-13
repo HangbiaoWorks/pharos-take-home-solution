@@ -37,6 +37,20 @@ on-chain 2026-08-13).
   <https://zread.ai/HangbiaoWorks/pharos-take-home-solution>
 - Repo: `HangbiaoWorks/pharos-take-home-solution`
 
+## Final verification (2026-08-13, this session)
+
+- Fresh deploy, documented command (no fee flag): contract
+  `0xae9ed85de2670e3112590a2bb17b7283ddf44d9c`, tx
+  `0x90b6e2a82312125ec0bea5b4d4c1a84ba3972ca1de2c9a7cc3ed24a8b623e6d7`
+- Script run vs fresh contract: increment tx
+  `0xd5e9eb6c561ef337a66b1b120030ab185fadcc79d76b4b5f63d5ddfd34599e75`
+  (block 28102217), failing checkedAdd tx
+  `0x84d9a7f4db541a770380c9a365a3e06fd0ce04864a689dc17c83a3833172f7e3`
+  (block 28102230, status 0)
+- Fee-flag matrix (fork 0.5.8): no flag works; `0.05` parse error; `1`/`2`
+  errcode 108; `100` works. Deployed size 8.1 KB (stripped; raw ~25 KB).
+- Build (release wasm) + `cargo test --lib` (1 test) pass.
+
 ## Editing rules for these docs
 
 - Re-verify any tx hash/state you quote before publishing; balances drift
@@ -47,3 +61,5 @@ on-chain 2026-08-13).
 - Keep the honesty disclosures intact: the sibling reference solutions were
   found/produced as stated (see `repo-layout.md` provenance section), and
   the README's tutorial link is the candidate's own two-year-old work.
+- Never mention deploy versions (v5/v6/...) in reviewer-facing docs; a
+  reviewer has no history and the version numbers add noise.

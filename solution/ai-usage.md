@@ -65,6 +65,12 @@ that became the bonus deliverable.
   faucets that stalled the Manus reference solution; the human pointed it at
   the well-known Hardhat/Anvil dev keys, which are pre-funded on Pharos
   Atlantic, sidestepping the faucet entirely.
+- **Caught a cross-CLI flag leak in final verification**: the first-pass
+  quick start (written from the Arbitrum control run) passed upstream
+  `cargo-stylus`'s float fee syntax to the Pharos fork, where it fails with
+  a parse error or `errcode 108`. The human re-ran the deploy flag matrix
+  and corrected the docs — an error made easy by the two CLIs sharing one
+  name.
 - **Trimmed scope to the time budget**: an EVM→WASM cross-call experiment
   was originally planned as a deep test of the shared address space, but was
   dropped when the 4-hour budget ran out — also because the two reference
