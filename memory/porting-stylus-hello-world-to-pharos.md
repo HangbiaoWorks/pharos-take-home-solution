@@ -99,6 +99,11 @@ cast send  <addr> "increment()" --private-key $PK --rpc-url https://atlantic.dpl
 
 - Contract v5: `0xec1bb74f5799811c0c1bff94ef76fb40abccbe4a`
   (deploy tx `0xb492043d2b9e97bb4ffc737ed59c5448792354c40980c13e54b1694ffe41a76a`)
+- Fresh verification run (2026-08-13) for the README: read 2 -> increment
+  tx `0x5d68c13d77c3734ce56f098da339d1071a143213912b6247365295a4060cc7ae`
+  (block 28099558, status 1) -> read 3 -> decoded `"overflow"` -> failing
+  tx `0xd1e596eab4837065aa4d0d4d02907e08463fdbc765a7352655964f687e707c15`
+  (block 28099575, status 0) -> read 3 unchanged
 - `src/lib.rs` gained `checkedAdd(uint256)` which reverts with the standard
   `Error("overflow")` payload (`0x08c379a0` + ABI-encoded string), so EVM
   tooling can decode the reason from revert data.

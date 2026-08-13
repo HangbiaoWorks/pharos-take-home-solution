@@ -19,3 +19,4 @@ session via `option context-path` in `.crushrc`. Read topic files on demand.
 - [Porting stylus-hello-world to Pharos: compatibility breaks, working recipe](porting-stylus-hello-world-to-pharos.md)
 - [Hardhat deploy on Pharos without faucet](verify-hardhat-on-pharos-without-faucet.md)
 - [Foundry deploy on Pharos without faucet](verify-foundry-on-pharos-without-faucet.md)
+- [Assignment deliverables: docs state + canonical on-chain facts](assignment-deliverables.md)

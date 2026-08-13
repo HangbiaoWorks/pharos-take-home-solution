@@ -43,6 +43,10 @@ git clone --depth 1 https://github.com/PharosNetwork/pharos-cargo-stylus
 cd pharos-cargo-stylus && cargo +stable install --path main --locked
 ```
 
+Note: the fork installs a `cargo-stylus` binary that collides with
+Arbitrum's crates.io `cargo-stylus` — installing both on one machine breaks
+the other. Reinstall/rename when switching chains (a documented DX pain).
+
 ### Pharos WASM contracts: the two silent killers
 
 - Build with the fork SDK `PharosNetwork/pharos-stylus-sdk-rs` (git v0.7.0):
