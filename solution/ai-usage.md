@@ -14,7 +14,7 @@ finished just as the story took a strange turn. On August 13, DeepSeek V4
 Pro (build `DeepSeek-V4-Pro-0813`) was quietly released at 11:30pm the
 night before, with official benchmarks close to the top model Fable 5.
 Within 24 hours, both the release banner on the official site and the
-announcement on the open platform were withdrawn. No effect on this work,
+announcement on the Open Platform were withdrawn. No effect on this work,
 just an odd footnote on the dates.
 
 The agent's working environment (`.crushrc`, `AGENTS.md`, and the `memory/`

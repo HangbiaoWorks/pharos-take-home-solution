@@ -57,9 +57,10 @@ both mandatory:
    WASM module; Pharos' Dora VM registers them under `env` with camelCase
    names. Contracts built with the stock SDK deploy fine but every call
    fails with `Generic execution failure` (-32013).
-2. **rustc pinned to 1.83.0** (`rust-toolchain.toml` at the repo root and inside the contract) plus
-   `[profile.release] opt-level = "s"`. The same source compiled with rustc
-   1.87 deploys but every call fails with the same generic error.
+2. **rustc pinned to 1.83.0** (`rust-toolchain.toml` at the repo root and
+   inside the contract) plus `[profile.release] opt-level = "s"`. The same
+   source compiled with rustc 1.87 deploys but every call fails with the
+   same generic error.
 
 The deploy CLI also needs the fork, since `cargo-stylus` on crates.io
 targets Arbitrum and needs newer rustc:
@@ -86,7 +87,7 @@ cargo stylus deploy --endpoint https://atlantic.dplabs-internal.com \
 - The default EIP-1559 max fee is too low for Pharos; without
   `--max-fee-per-gas-gwei 0.05` the deploy sits pending and times out.
 - Unlike Arbitrum Stylus, Pharos deploys in a **single CREATE** that compiles
-  the WASM to native code on-chain: ~5M gas for this 8 KB contract. The
+  the WASM to native code on-chain: ~5M gas for this 25 KB wasm. The
   block gas cap is 20M, so a large wasm can OOG at deploy.
 
 ## Explorer verification

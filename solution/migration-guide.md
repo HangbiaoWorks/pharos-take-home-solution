@@ -42,8 +42,8 @@ lost most of my time to one of these.
 4. **Deploy model changed.** Arbitrum Stylus uses deploy + activate (two
    transactions, plus ink billing for the data). Pharos uses a **single
    CREATE** that compiles the WASM to native code on-chain — this contract
-   (8 KB wasm) cost ~5M gas at deploy. The block gas cap is 20M and the
-   code-size ceiling is 24 KB, so a fat wasm can OOG at deploy.
+   (25 KB wasm) cost ~5M gas at deploy. The block gas cap is 20M and the
+   code-size ceiling is 24 KB (compressed), so a fat wasm can OOG at deploy.
 5. **Revert reasons are silent by default.** On the fork SDK, built-in
    failure paths (unknown selector, value sent to a non-payable method,
    malformed calldata) revert with **empty data** — the reason only reaches

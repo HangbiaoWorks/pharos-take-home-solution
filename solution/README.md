@@ -10,17 +10,17 @@ AI Q&A over this repository:
 
 ## What was built
 
-- `contract/pharos-stylus-hello-world/` — the contract (Rust → WASM, Stylus
-  SDK). It is a port of the canonical OffchainLabs `stylus-hello-world`
-  counter, ABI-equivalent to a Solidity `Counter`, with one added method:
-  `checkedAdd(uint256)` that reverts with a decodable `Error("overflow")`
-  instead of silently wrapping.
-  - `src/lib.rs` — contract + unit tests (happy paths and the revert path)
-  - `src/main.rs` — `export-abi` entrypoint used at deploy time
-  - `examples/counter.rs` — the required interaction script, which doubles
+- [`contract/pharos-stylus-hello-world/`](contract/pharos-stylus-hello-world/) — the contract (Rust → WASM,
+  Stylus SDK). It is a port of the canonical OffchainLabs
+  `stylus-hello-world` counter, ABI-equivalent to a Solidity `Counter`, with
+  one added method: `checkedAdd(uint256)` that reverts with a decodable
+  `Error("overflow")` instead of silently wrapping.
+  - [`src/lib.rs`](https://github.com/HangbiaoWorks/pharos-stylus-hello-world/blob/main/src/lib.rs) — contract + unit tests (happy paths and the revert path)
+  - [`src/main.rs`](https://github.com/HangbiaoWorks/pharos-stylus-hello-world/blob/main/src/main.rs) — `export-abi` entrypoint used at deploy time
+  - [`examples/counter.rs`](https://github.com/HangbiaoWorks/pharos-stylus-hello-world/blob/main/examples/counter.rs) — the required interaction script, which doubles
     as this repo's test script: read + write + expected-failure write with
     revert decoding. Its on-chain run output is reproduced below.
-- `contract/arbitrum-stylus-hello-world/` — the untouched upstream baseline,
+- [`contract/arbitrum-stylus-hello-world/`](contract/arbitrum-stylus-hello-world/) — the untouched upstream baseline,
   kept as a submodule for comparison; it was deployed on Arbitrum Sepolia as
   a control run to separate Pharos-specific behavior from general Stylus
   behavior (see "Time spent" below).
@@ -60,8 +60,8 @@ first-hand runs.
 A personal reason for this exact contract: I built a Stylus tutorial around
 `stylus-hello-world` two years ago
 (<https://youtube.com/watch?v=StnB2HgOHUo>). Reusing it here doubles as a
-two-year regression test of the Stylus toolchain as Pharos has (or has not)
-kept up with Arbitrum — which is precisely what surfaced the stale-fork and
+two-year regression test of whether Pharos has kept up with the Arbitrum
+Stylus toolchain — which is precisely what surfaced the stale-fork and
 version-pinning findings in `migration-guide.md` / `dx-feedback.md`.
 
 ## Quick start
@@ -78,9 +78,10 @@ git submodule update --init solution/contract/pharos-stylus-hello-world
 # 1. Toolchain + SDK fork (see setup-notes.md for full details)
 rustup toolchain install 1.83.0 --target wasm32-unknown-unknown
 cargo install --git https://github.com/PharosNetwork/pharos-cargo-stylus
+export PK=0xac0974bec39a17e36ba4a6b4d238ff944bacb478cbed5efcae784d7bf4f2ff80  # well-known dev key
 
 # 2. Build the contract
-cd contract/pharos-stylus-hello-world
+cd solution/contract/pharos-stylus-hello-world
 cargo build --release --target wasm32-unknown-unknown
 
 # 3. Deploy (single CREATE; ~5M gas spent compiling the wasm at deploy time)
@@ -92,7 +93,7 @@ echo "$PK" > /tmp/dev.key
 RPC_URL=https://atlantic.dplabs-internal.com \
 STYLUS_CONTRACT_ADDRESS=0xec1bb74f5799811c0c1bff94ef76fb40abccbe4a \
 PRIV_KEY_PATH=/tmp/dev.key \
-cargo run --release --example counter
+cargo run --example counter
 ```
 
 The example script performs, in order: `number()` (read) → `increment()`
@@ -120,7 +121,7 @@ Counter number value after failed write = Ok(3)
 | :--- | :--- |
 | Contract (v5, with `checkedAdd`) | `0xec1bb74f5799811c0c1bff94ef76fb40abccbe4a` |
 | Deploy tx | `0xb492043d2b9e97bb4ffc737ed59c5448792354c40980c13e54b1694ffe41a76a` |
-| Read `number()` (latest run) | `2` |
+| Read `number()` (before write) | `2` |
 | Write `increment()` tx | `0x5d68c13d77c3734ce56f098da339d1071a143213912b6247365295a4060cc7ae` |
 | Read after write | `3` |
 | Expected-failure `checkedAdd(UINT256_MAX)` tx (status 0) | `0xd1e596eab4837065aa4d0d4d02907e08463fdbc765a7352655964f687e707c15` |
